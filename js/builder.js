@@ -516,3 +516,95 @@ function init() {
 }
 
 init();
+// QR Code Generator Logic
+const qrBtn = document.getElementById("qrBtn");
+const qrModal = document.getElementById("qrModal");
+const closeQrBtn = document.getElementById("closeQrBtn");
+const qrUrlInput = document.getElementById("qrUrlInput");
+const qrImage = document.getElementById("qrImage");
+const generateQrBtn = document.getElementById("generateQrBtn");
+const downloadQrBtn = document.getElementById("downloadQrBtn");
+
+function updateQrImage() {
+  const url = qrUrlInput.value.trim() || "https://mahfujul-haque.github.io/Linkfolio/";
+  qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(url)}`;
+}
+
+qrBtn.addEventListener("click", () => {
+  updateQrImage();
+  qrModal.classList.remove("hidden");
+});
+
+closeQrBtn.addEventListener("click", () => qrModal.classList.add("hidden"));
+
+qrModal.addEventListener("click", (e) => {
+  if (e.target === qrModal) qrModal.classList.add("hidden");
+});
+
+generateQrBtn.addEventListener("click", () => {
+  updateQrImage();
+  showToast("QR Code updated!");
+});
+
+downloadQrBtn.addEventListener("click", async () => {
+  try {
+    const response = await fetch(qrImage.src);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "linkfolio-qr.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("QR Code downloaded!");
+  } catch {
+    showToast("Download failed. Right-click the QR image to save.");
+  }
+});
+// Quick Social Icons Bar Logic
+const socialFields = [
+  { id: "socialGithub", key: "github", icon: "💻", label: "GitHub" },
+  { id: "socialLinkedin", key: "linkedin", icon: "💼", label: "LinkedIn" },
+  { id: "socialYoutube", key: "youtube", icon: "▶️", label: "YouTube" },
+  { id: "socialFacebook", key: "facebook", icon: "📘", label: "Facebook" },
+  { id: "socialInstagram", key: "instagram", icon: "📸", label: "Instagram" },
+  { id: "socialWhatsapp", key: "whatsapp", icon: "💬", label: "WhatsApp" }
+];
+
+const previewSocials = document.getElementById("previewSocials");
+
+if (!state.socials) {
+  state.socials = { github: "https://github.com/mahfujul-haque", linkedin: "", youtube: "", facebook: "", instagram: "", whatsapp: "" };
+}
+
+function renderSocials() {
+  if (!previewSocials) return;
+  previewSocials.innerHTML = "";
+  socialFields.forEach(({ key, icon, label }) => {
+    const url = (state.socials[key] || "").trim();
+    if (!url) return;
+    const a = document.createElement("a");
+    a.className = "social-circle";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = label;
+    a.textContent = icon;
+    previewSocials.appendChild(a);
+  });
+}
+
+socialFields.forEach(({ id, key }) => {
+  const input = document.getElementById(id);
+  if (!input) return;
+  input.value = state.socials[key] || "";
+  input.addEventListener("input", (e) => {
+    state.socials[key] = e.target.value;
+    saveState();
+    renderSocials();
+  });
+});
+
+renderSocials();
