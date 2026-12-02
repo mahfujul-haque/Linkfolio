@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pro Builder — Linkfolio</title>
+  <link rel="stylesheet" href="css/builder.css">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a href="index.html" class="logo">Link<span>folio</span> <span class="pro-tag">PRO</span></a>
+    <div class="topbar-actions">
+      <button type="button" id="resetBtn" class="btn btn-outline">Reset</button>
+      <button type="button" id="copyCodeBtn" class="btn btn-outline">Copy HTML</button>
+      <button type="button" id="downloadBtn" class="btn btn-primary">Download HTML</button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Editor Form -->
+    <section class="editor-panel">
+      <h2>Build Your Page</h2>
+      <p class="subtitle">Auto-saved locally. Zero account required.</p>
+
+      <div id="errorBox" class="error-box hidden"></div>
+
+      <!-- 1. Profile Info -->
+      <div class="card">
+        <h3>1. Profile & Status</h3>
+
+        <div class="photo-upload-row">
+          <div class="photo-controls">
+            <label for="photoFile">Profile Photo (Upload from Device)</label>
+            <div class="upload-actions">
+              <label for="photoFile" class="btn btn-sm btn-outline upload-label">Upload Image</label>
+              <input type="file" id="photoFile" accept="image/*" hidden>
+              <button type="button" id="removePhotoBtn" class="btn btn-sm btn-danger-outline hidden">Remove</button>
+            </div>
+            <small class="hint">Works offline & inside your exported HTML file.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="nameInput">Full Name *</label>
+          <input type="text" id="nameInput" placeholder="e.g. Ibna Mahfujul Haque" maxlength="50">
+        </div>
+
+        <div class="form-group">
+          <label for="bioInput">Short Bio</label>
+          <textarea id="bioInput" rows="2" placeholder="e.g. CSE Student & Full-Stack Web Developer" maxlength="150"></textarea>
+        </div>
+
+        <!-- Available for Hire Badge -->
+        <div class="toggle-box">
+          <div class="toggle-header">
+            <label class="switch">
+              <input type="checkbox" id="badgeToggle">
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-title">Show "Available for Hire" Live Badge</span>
+          </div>
+          <input type="text" id="badgeTextInput" placeholder="e.g. Available for Hire" maxlength="35">
+        </div>
+      </div>
+
+      <!-- 2. Theme & Design -->
+      <div class="card">
+        <h3>2. Theme & Design</h3>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="themeSelect">Pro Theme</label>
+            <select id="themeSelect">
+              <option value="minimal">Minimal (Clean Light)</option>
+              <option value="dark">Dark Pro</option>
+              <option value="glass">Glassmorphism</option>
+              <option value="neon">Neon Cyber</option>
+              <option value="warm">Warm Aesthetic</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="accentColor">Accent Color</label>
+            <input type="color" id="accentColor" value="#4f46e5">
+          </div>
+
+          <div class="form-group">
+            <label for="btnStyleSelect">Button Shape</label>
+            <select id="btnStyleSelect">
+              <option value="rounded">Rounded</option>
+              <option value="pill">Pill (Full Round)</option>
+              <option value="sharp">Sharp (Minimal)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fontSelect">Typography</label>
+            <select id="fontSelect">
+              <option value="sans">Modern Sans</option>
+              <option value="serif">Editorial Serif</option>
+              <option value="mono">Developer Mono</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Links Manager -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>3. Your Links</h3>
+            <small class="hint">Auto-detects icons for GitHub, LinkedIn, YouTube, WhatsApp, Email & more.</small>
+          </div>
+          <button type="button" id="addLinkBtn" class="btn btn-sm btn-primary">+ Add Link</button>
+        </div>
+        <div id="linksContainer" class="links-container">
+          <!-- Dynamic link rows -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Preview -->
+    <section class="preview-panel">
+      <div class="preview-label">Live Mobile Preview</div>
+      <div class="phone-frame">
+        <div id="previewScreen" class="preview-screen theme-minimal font-sans btn-rounded">
+          <div id="previewAvatar" class="preview-avatar">IH</div>
+          <h2 id="previewName" class="preview-name">Your Name</h2>
+          <div id="previewBadge" class="status-badge hidden">
+            <span class="pulse-dot"></span>
+            <span id="previewBadgeText">Available for Hire</span>
+          </div>
+          <p id="previewBio" class="preview-bio">Your short bio will appear here.</p>
+          <div id="previewLinks" class="preview-links">
+            <!-- Live link buttons -->
+          </div>
+          <footer class="preview-footer">Built with Linkfolio</footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/builder.js"></script>
+</body>
+</html>
