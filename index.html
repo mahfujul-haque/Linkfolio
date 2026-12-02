@@ -3,118 +3,219 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Linkfolio — Bio Link & Portfolio Builder</title>
+  <title>Linkfolio — The Link in Bio You Actually Own</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="container nav-content">
-      <a href="index.html" class="logo">Link<span>folio</span></a>
-      <nav class="nav-links" id="navLinks">
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="builder.html" class="btn btn-primary">Create Your Page</a>
-      </nav>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
-    </div>
-  </header>
+  <!-- Top Announcement Bar -->
+  <div id="promoBar" class="promo-bar">
+    <span>✨ New: 1-Click QR Code Generator &amp; 5 Pro Themes are now 100% Free. <a href="builder.html">Try Builder →</a></span>
+    <button type="button" id="closePromo" class="promo-close" aria-label="Close">×</button>
+  </div>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-text">
-        <span class="badge">Free & No Coding Required</span>
-        <h1>One Link for Your Entire Online Identity.</h1>
-        <p>
-          Build a clean, customizable bio-link and mini portfolio page in minutes.
-          Preview changes live, pick a theme, and export your standalone HTML page—free forever.
+  <!-- Hero Wrapper (Bold Lime-Green Aesthetic like Linktree) -->
+  <div class="hero-wrapper">
+    <!-- Floating Pill Navbar -->
+    <header class="navbar-container">
+      <nav class="navbar">
+        <a href="index.html" class="brand">Link<span>folio</span><span class="brand-dot">✱</span></a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#themes">Themes</a>
+          <a href="#how-it-works">How It Works</a>
+        </div>
+        <div class="nav-actions">
+          <a href="builder.html" class="btn-nav-ghost">Live Demo</a>
+          <a href="builder.html" class="btn-nav-dark">Create Free</a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Hero Split -->
+    <section class="hero">
+      <!-- Left Content -->
+      <div class="hero-left">
+        <h1>The link in bio<br>that you truly<br>own.</h1>
+        <p class="hero-sub">
+          Build a pro-level bio-link and mini portfolio in 60 seconds. Customize 5 studio themes, generate a QR code, and export your standalone HTML file—zero login, free forever.
         </p>
-        <div class="hero-actions">
-          <a href="builder.html" class="btn btn-primary btn-lg">Start Building Free</a>
-          <a href="#how-it-works" class="btn btn-outline btn-lg">See How It Works</a>
+
+        <form id="claimForm" class="claim-bar">
+          <div class="claim-input-wrap">
+            <span class="claim-prefix">linkfolio/</span>
+            <input type="text" id="claimInput" placeholder="yourname" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-claim">Get started for free</button>
+        </form>
+
+        <div class="hero-trust">
+          <span>✓ No Account Needed</span>
+          <span>✓ 1-Click HTML Export</span>
+          <span>✓ Free QR Code PNG</span>
         </div>
       </div>
 
-      <!-- Visual Mockup -->
-      <div class="hero-mockup">
-        <div class="phone-card">
-          <div class="mock-avatar">IM</div>
-          <h3> Ibna Mahfujul</h3>
-          <p class="mock-bio">UI/UX Designer & Freelancer</p>
-          <div class="mock-links">
-            <div class="mock-link">Portfolio Website</div>
-            <div class="mock-link">GitHub Projects</div>
-            <div class="mock-link">Hire Me / Contact</div>
-            <div class="mock-link">LinkedIn Profile</div>
+      <!-- Right Live Vertical Scrolling Showcase -->
+      <div class="hero-right">
+        <div class="marquee-viewport">
+          <div class="marquee-track" id="marqueeTrack">
+            <!-- Card 1: Dark Pro -->
+            <div class="showcase-card bg-studio-blue">
+              <div class="mini-phone phone-dark">
+                <div class="mp-avatar av-indigo">IH</div>
+                <div class="mp-name">Ibna Mahfujul</div>
+                <div class="mp-badge"><span class="dot"></span> Available for Hire</div>
+                <div class="mp-socials"><span>💻</span><span>💼</span><span>▶️</span></div>
+                <div class="mp-btn mp-btn-accent">✉️ Hire Me / Contact</div>
+                <div class="mp-btn">💻 GitHub Projects</div>
+                <div class="mp-btn">💼 LinkedIn Profile</div>
+              </div>
+              <div class="showcase-caption">Ibna Mahfujul, Software Engineer &amp; Creator — <strong>Dark Pro</strong></div>
+            </div>
+
+            <!-- Card 2: Glassmorphism -->
+            <div class="showcase-card bg-studio-pink">
+              <div class="mini-phone phone-glass">
+                <div class="mp-avatar av-glass">AR</div>
+                <div class="mp-name">Amina Rahman</div>
+                <div class="mp-badge badge-light"><span class="dot"></span> Open for Collabs</div>
+                <div class="mp-socials"><span>📸</span><span>▶️</span><span>🎨</span></div>
+                <div class="mp-btn mp-btn-glass-cta">🎨 Design Portfolio</div>
+                <div class="mp-btn mp-btn-glass">📸 Instagram Reels</div>
+                <div class="mp-btn mp-btn-glass">▶️ YouTube Channel</div>
+              </div>
+              <div class="showcase-caption">Amina Rahman, UI/UX Designer &amp; Artist — <strong>Glassmorphism</strong></div>
+            </div>
+
+            <!-- Card 3: Warm Aesthetic -->
+            <div class="showcase-card bg-studio-mint">
+              <div class="mini-phone phone-warm">
+                <div class="mp-avatar av-warm">TK</div>
+                <div class="mp-name">Tanvir Karim</div>
+                <div class="mp-badge"><span class="dot"></span> Booking Q1</div>
+                <div class="mp-socials"><span>📘</span><span>💬</span><span>📸</span></div>
+                <div class="mp-btn mp-btn-warm-cta">🛍️ Shop New Collection</div>
+                <div class="mp-btn mp-btn-warm">💬 Order on WhatsApp</div>
+                <div class="mp-btn mp-btn-warm">📘 Facebook Page</div>
+              </div>
+              <div class="showcase-caption">Tanvir Karim, Clothing Brand Founder — <strong>Warm Aesthetic</strong></div>
+            </div>
+
+            <!-- Card 4: Neon Cyber -->
+            <div class="showcase-card bg-studio-violet">
+              <div class="mini-phone phone-neon">
+                <div class="mp-avatar av-neon">NS</div>
+                <div class="mp-name">Nadia Sultana</div>
+                <div class="mp-badge"><span class="dot"></span> Live Now</div>
+                <div class="mp-socials"><span>▶️</span><span>💻</span><span>𝕏</span></div>
+                <div class="mp-btn mp-btn-neon-cta">🚀 Latest Documentary</div>
+                <div class="mp-btn mp-btn-neon">💬 Join Discord Server</div>
+                <div class="mp-btn mp-btn-neon">✉️ Sponsor Inquiries</div>
+              </div>
+              <div class="showcase-caption">Nadia Sultana, Tech Creator &amp; Streamer — <strong>Neon Cyber</strong></div>
+            </div>
+
+            <!-- Card 5: Minimal Clean -->
+            <div class="showcase-card bg-studio-amber">
+              <div class="mini-phone phone-minimal">
+                <div class="mp-avatar av-minimal">RF</div>
+                <div class="mp-name">Rafiqul Islam</div>
+                <div class="mp-badge"><span class="dot"></span> Freelancing</div>
+                <div class="mp-socials"><span>💼</span><span>💻</span><span>✉️</span></div>
+                <div class="mp-btn mp-btn-min-cta">📄 Download Resume</div>
+                <div class="mp-btn mp-btn-min">💻 Case Studies</div>
+                <div class="mp-btn mp-btn-min">✉️ Book a 15-min Call</div>
+              </div>
+              <div class="showcase-caption">Rafiqul Islam, Full-Stack Freelancer — <strong>Minimal Pro</strong></div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <!-- Features Section -->
-  <section class="features" id="features">
+  <!-- Features Bento Section -->
+  <section id="features" class="section-light">
     <div class="container">
-      <h2 class="section-title">Everything You Need in One Place</h2>
-      <p class="section-subtitle">Designed for freelancers, students, creators, and small businesses.</p>
+      <div class="section-head">
+        <span class="pill-label">WHY LINKFOLIO</span>
+        <h2>Paid features on other platforms.<br>100% Free here.</h2>
+      </div>
 
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="icon">⚡</div>
-          <h3>Live Preview Editor</h3>
-          <p>See every change instantly as you type your bio, add links, or switch colors.</p>
+      <div class="bento-grid">
+        <div class="bento-card bento-wide bg-card-lavender">
+          <div class="bento-icon">📦</div>
+          <h3>1-Click Standalone HTML Export</h3>
+          <p>Never get locked into a monthly subscription. Export your entire page—including your uploaded photo, theme, and links—as a single self-contained HTML file you can host anywhere forever.</p>
         </div>
-        <div class="feature-card">
-          <div class="icon">🎨</div>
-          <h3>Customizable Themes</h3>
-          <p>Choose from Minimal, Dark, and Colorful themes and tweak accent colors to match your brand.</p>
+
+        <div class="bento-card bg-card-lime">
+          <div class="bento-icon">📱</div>
+          <h3>Instant QR Code (PNG)</h3>
+          <p>Generate and download a high-res scannable QR code for your CV, business card, or presentation slides.</p>
         </div>
-        <div class="feature-card">
-          <div class="icon">💾</div>
-          <h3>Auto-Save Locally</h3>
-          <p>Your progress is saved directly in your browser using localStorage—no account needed.</p>
+
+        <div class="bento-card bg-card-cream">
+          <div class="bento-icon">🎨</div>
+          <h3>5 Studio Pro Themes</h3>
+          <p>Switch between Minimal, Dark Pro, Glassmorphism, Neon Cyber, and Warm Aesthetic with custom accent colors &amp; fonts.</p>
         </div>
-        <div class="feature-card">
-          <div class="icon">📦</div>
-          <h3>One-Click HTML Export</h3>
-          <p>Download your finished page as a ready-to-use HTML file and host it anywhere you want.</p>
+
+        <div class="bento-card bento-wide bg-card-dark">
+          <div class="bento-icon">⚡</div>
+          <h3>Zero Friction. Privacy First.</h3>
+          <p>Upload photos directly from your device (auto-compressed via Canvas API), toggle an "Available for Hire" live status badge, and auto-save everything locally in your browser.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- How It Works Section -->
-  <section class="how-it-works" id="how-it-works">
+  <section id="how-it-works" class="section-plum">
     <div class="container">
-      <h2 class="section-title">How Linkfolio Works</h2>
+      <div class="section-head light">
+        <span class="pill-label light">3 SIMPLE STEPS</span>
+        <h2>Go live in under 60 seconds.</h2>
+      </div>
+
       <div class="steps-grid">
         <div class="step-card">
-          <span class="step-num">01</span>
-          <h3>Fill Your Details</h3>
-          <p>Add your name, short bio, profile photo, and all your important links.</p>
+          <div class="step-num">01</div>
+          <h3>Design Live</h3>
+          <p>Add your photo, bio, social icons, and links while watching every change update instantly on the mobile preview.</p>
         </div>
         <div class="step-card">
-          <span class="step-num">02</span>
-          <h3>Pick a Theme</h3>
-          <p>Switch between clean themes and customize colors with live preview.</p>
+          <div class="step-num">02</div>
+          <h3>Pick Your Vibe</h3>
+          <p>Choose from 5 pro themes, tweak your accent color, button shape (pill, rounded, sharp), and typography.</p>
         </div>
         <div class="step-card">
-          <span class="step-num">03</span>
-          <h3>Export & Share</h3>
-          <p>Download your standalone HTML file and publish it anywhere for free.</p>
+          <div class="step-num">03</div>
+          <h3>Export &amp; Share</h3>
+          <p>Download your standalone HTML file or PNG QR code in one click—host free on GitHub Pages or Netlify.</p>
         </div>
-      </div>
-      <div class="center-cta">
-        <a href="builder.html" class="btn btn-primary btn-lg">Build Your Linkfolio Now →</a>
       </div>
     </div>
   </section>
 
+  <!-- Final CTA -->
+  <section id="themes" class="section-cta">
+    <div class="container cta-box">
+      <h2>Ready to build your<br>standout Linkfolio?</h2>
+      <p>No sign-up wall. No watermarks. Just open the builder and create.</p>
+      <a href="builder.html" class="btn-cta-big">Open Pro Builder Free →</a>
+    </div>
+  </section>
+
   <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <p>© 2026 Linkfolio. Built with HTML, CSS & JavaScript.</p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">Link<span>folio</span>✱</div>
+      <p>Built with HTML5, CSS3 &amp; Vanilla JavaScript by <strong>Ibna Mahfujul Haque</strong>.</p>
+      <div class="footer-links">
+        <a href="builder.html">Pro Builder</a>
+        <a href="https://github.com/mahfujul-haque/Linkfolio" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </div>
   </footer>
 
