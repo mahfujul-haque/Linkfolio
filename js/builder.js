@@ -308,7 +308,23 @@ function generateStandaloneHTML() {
       .link-btn { background: #18181b; color: #ffffff; border: 1.5px solid ${state.accent}; box-shadow: 0 0 12px rgba(99,102,241,0.35); }`,
     warm: `body { background: #f5ebe0; color: #2c1e16; }
       .card { background: #fdf6ec; border: 1px solid #e7d5c0; }
-      .link-btn { background: #ffffff; color: #2c1e16; border: 1.5px solid #e7d5c0; }`
+      .link-btn { background: #ffffff; color: #2c1e16; border: 1.5px solid #e7d5c0; }`,
+    brutalist: 
+      `body { background: #fef08a; color: #000000; }
+      .card { background: #fef9c3; border: 2px solid #000000; box-shadow: 6px 6px 0 #000000; }
+      .link-btn { background: #ffffff; color: #000000; border: 2px solid #000000; box-shadow: 4px 4px 0 #000000; }`,
+    luxury: `body { background: #0c0c0c; color: #f5e6c8; }
+      .card { background: linear-gradient(160deg, #111111 0%, #1f1b14 100%); border: 1px solid #d4af37; }
+      .link-btn { background: rgba(212, 175, 55, 0.1); color: #f5e6c8; border: 1px solid rgba(212, 175, 55, 0.55); }`,
+    terminal: `body { background: #020503; color: #22c55e; font-family: "Courier New", Courier, monospace; }
+      .card { background: #050a07; border: 1px solid #22c55e; }
+      .link-btn { background: rgba(34, 197, 94, 0.08); color: #4ade80; border: 1px solid #22c55e; }`,
+    ocean: `body { background: linear-gradient(155deg, #0f766e 0%, #0284c7 55%, #1e3a8a 100%); color: #ffffff; }
+      .card { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.25); }
+      .link-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); }`,
+    sunset: `body { background: linear-gradient(155deg, #f97316 0%, #ec4899 55%, #7e22ce 100%); color: #ffffff; }
+      .card { background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.28); }
+      .link-btn { background: rgba(255, 255, 255, 0.18); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.32); }`
   };
 
   return `<!DOCTYPE html>

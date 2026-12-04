@@ -468,7 +468,14 @@ body {
 .tp-glass { background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899); color: #ffffff; }
 .tp-neon { background: #09090b; color: #ffffff; border: 1px solid #6366f1; }
 .tp-warm { background: #fdf6ec; color: #2c1e16; }
-
+.tp-brutalist { background: #fef08a; color: #000000; border: 2px solid #000000; box-shadow: 4px 4px 0 #000000; }
+.tp-brutalist .tp-btn { border: 1.5px solid #000; background: #fff; border-radius: 6px; }
+.tp-luxury { background: linear-gradient(145deg, #141414, #262118); color: #f5e6c8; border: 1px solid #d4af37; }
+.tp-luxury .tp-accent { background: #d4af37 !important; }
+.tp-terminal { background: #050a07; color: #22c55e; border: 1px solid #22c55e; }
+.tp-terminal .tp-av, .tp-terminal .tp-accent { background: #22c55e !important; }
+.tp-ocean { background: linear-gradient(135deg, #0f766e, #0284c7, #1e3a8a); color: #ffffff; }
+.tp-sunset { background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6); color: #ffffff; }
 .tile-name { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
 .tile-cta { font-size: 0.78rem; color: #a5b4fc; font-weight: 600; }
 
