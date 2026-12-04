@@ -151,10 +151,47 @@
             <h3>3. Your Links</h3>
             <small class="hint">Auto-detects icons for GitHub, LinkedIn, YouTube, WhatsApp, Email & more.</small>
           </div>
-          <button type="button" id="addLinkBtn" class="btn btn-sm btn-primary">+ Add Link</button>
-        </div>
+      <div style="display:flex; gap:8px;">
+              <button type="button" id="addHeaderBtn" class="btn btn-sm">+ Add Header</button>
+              <button type="button" id="addLinkBtn" class="btn btn-sm btn-primary">+ Add Link</button>
+            </div>        </div>
         <div id="linksContainer" class="links-container">
           <!-- Dynamic link rows -->
+        </div>
+      </div>
+      <!-- 4. Featured YouTube Video -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>4. Featured YouTube Video</h3>
+            <small class="hint">Paste any YouTube link to embed a playable video on your profile.</small>
+          </div>
+        </div>
+        <div class="field">
+          <label for="youtubeInput">YouTube Video URL</label>
+          <input type="url" id="youtubeInput" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+      </div>
+
+      <!-- 5. 1-Click Save Contact (vCard) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>5. Save Contact Button (vCard)</h3>
+            <small class="hint">Adds a 1-click "Save Contact (.vcf)" button to your profile.</small>
+          </div>
+        </div>
+        <div class="field">
+          <label for="vcardPhone">Phone Number</label>
+          <input type="tel" id="vcardPhone" placeholder="+880 17XX-XXXXXX" />
+        </div>
+        <div class="field">
+          <label for="vcardEmail">Contact Email</label>
+          <input type="email" id="vcardEmail" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="vcardOrg">Company / Role</label>
+          <input type="text" id="vcardOrg" placeholder="CSE Student · Northern University" />
         </div>
       </div>
     </section>
@@ -175,6 +212,8 @@
           <div id="previewLinks" class="preview-links">
             <!-- Live link buttons -->
           </div>
+          <div id="previewVideo" class="preview-video hidden"></div>
+          <button type="button" id="previewVcardBtn" class="vcard-btn hidden">📇 Save Contact</button>
           <footer class="preview-footer">Built with Linkfolio</footer>
         </div>
       </div>

@@ -15,7 +15,11 @@ const defaultState = {
     { title: "GitHub Projects", url: "https://github.com/mahfujul-haque", featured: false },
     { title: "LinkedIn Profile", url: "https://linkedin.com", featured: false },
     { title: "YouTube Channel", url: "https://youtube.com", featured: false }
-  ]
+  ],
+  youtubeUrl: "",
+  vcardPhone: "",
+  vcardEmail: "",
+  vcardOrg: ""
 };
 
 let state = loadState();
@@ -38,9 +42,15 @@ const copyCodeBtn = document.getElementById("copyCodeBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 const errorBox = document.getElementById("errorBox");
 const toast = document.getElementById("toast");
-
+const addHeaderBtn = document.getElementById("addHeaderBtn");
+const youtubeInput = document.getElementById("youtubeInput");
+const vcardPhone = document.getElementById("vcardPhone");
+const vcardEmail = document.getElementById("vcardEmail");
+const vcardOrg = document.getElementById("vcardOrg");
 // Preview Elements
 const previewScreen = document.getElementById("previewScreen");
+const previewVideo = document.getElementById("previewVideo");
+const previewVcardBtn = document.getElementById("previewVcardBtn");
 const previewAvatar = document.getElementById("previewAvatar");
 const previewName = document.getElementById("previewName");
 const previewBadge = document.getElementById("previewBadge");
@@ -110,9 +120,11 @@ function renderLinkInputs() {
     const inputsRow = document.createElement("div");
     inputsRow.className = "link-inputs";
 
+    const isHeader = link.type === "header";
+
     const titleInput = document.createElement("input");
     titleInput.type = "text";
-    titleInput.placeholder = "Link Title (e.g. GitHub)";
+    titleInput.placeholder = isHeader ? "Section Header (e.g. My Work)" : "Link Title (e.g. GitHub)";
     titleInput.value = link.title;
     titleInput.addEventListener("input", (e) => {
       state.links[index].title = e.target.value;
@@ -120,32 +132,39 @@ function renderLinkInputs() {
       renderPreview();
     });
 
-    const urlInput = document.createElement("input");
-    urlInput.type = "url";
-    urlInput.placeholder = "https://... or mailto:...";
-    urlInput.value = link.url;
-    urlInput.addEventListener("input", (e) => {
-      state.links[index].url = e.target.value;
-      saveState();
-      renderPreview();
-    });
-
-    inputsRow.append(titleInput, urlInput);
+    if (isHeader) {
+      inputsRow.append(titleInput);
+    } else {
+      const urlInput = document.createElement("input");
+      urlInput.type = "url";
+      urlInput.placeholder = "https://... or mailto:...";
+      urlInput.value = link.url;
+      urlInput.addEventListener("input", (e) => {
+        state.links[index].url = e.target.value;
+        saveState();
+        renderPreview();
+      });
+      inputsRow.append(titleInput, urlInput);
+    }
 
     const controlsRow = document.createElement("div");
     controlsRow.className = "link-controls";
 
     const featuredLabel = document.createElement("label");
     featuredLabel.className = "featured-check";
-    const featuredCheck = document.createElement("input");
-    featuredCheck.type = "checkbox";
-    featuredCheck.checked = Boolean(link.featured);
-    featuredCheck.addEventListener("change", (e) => {
-      state.links[index].featured = e.target.checked;
-      saveState();
-      renderPreview();
-    });
-    featuredLabel.append(featuredCheck, document.createTextNode("Highlight CTA"));
+    if (isHeader) {
+      featuredLabel.textContent = "📌 Section Header";
+    } else {
+      const featuredCheck = document.createElement("input");
+      featuredCheck.type = "checkbox";
+      featuredCheck.checked = Boolean(link.featured);
+      featuredCheck.addEventListener("change", (e) => {
+        state.links[index].featured = e.target.checked;
+        saveState();
+        renderPreview();
+      });
+      featuredLabel.append(featuredCheck, document.createTextNode("Highlight CTA"));
+    }
 
     const actions = document.createElement("div");
     actions.className = "link-actions";
@@ -221,10 +240,17 @@ function renderPreview() {
     removePhotoBtn.classList.add("hidden");
   }
 
-  // Links
+  // Links & Section Headers
   previewLinks.innerHTML = "";
   state.links.forEach((link) => {
     if (!link.title.trim()) return;
+    if (link.type === "header") {
+      const h = document.createElement("div");
+      h.className = "preview-section-header";
+      h.textContent = link.title.trim();
+      previewLinks.appendChild(h);
+      return;
+    }
     const a = document.createElement("a");
     a.className = `preview-link-btn${link.featured ? " featured" : ""}`;
     a.href = link.url.trim() || "#";
@@ -234,6 +260,24 @@ function renderPreview() {
     a.textContent = `${icon} ${link.title.trim()}`;
     previewLinks.appendChild(a);
   });
+
+  // YouTube Video Embed
+  const ytId = getYouTubeId(state.youtubeUrl || "");
+  if (previewVideo) {
+    if (ytId) {
+      previewVideo.classList.remove("hidden");
+      previewVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>`;
+    } else {
+      previewVideo.classList.add("hidden");
+      previewVideo.innerHTML = "";
+    }
+  }
+
+  // vCard Save Contact Button
+  if (previewVcardBtn) {
+    const hasVcard = (state.vcardPhone || "").trim() || (state.vcardEmail || "").trim();
+    previewVcardBtn.classList.toggle("hidden", !hasVcard);
+  }
 }
 
 // Validation
@@ -244,6 +288,7 @@ function validateForm() {
   }
 
   state.links.forEach((link, i) => {
+    if (link.type === "header") return;
     const url = link.url.trim();
     if (link.title.trim() && url) {
       if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("mailto:")) {
@@ -275,13 +320,42 @@ function generateStandaloneHTML() {
       : "";
 
   const linksMarkup = state.links
-    .filter((l) => l.title.trim() && l.url.trim())
+    .filter((l) => l.title.trim() && (l.type === "header" || l.url.trim()))
     .map((l) => {
+      if (l.type === "header") {
+        return `<div class="section-header">${escapeHtml(l.title.trim())}</div>`;
+      }
       const icon = detectIcon(l.url, l.title);
       const cls = l.featured ? "link-btn featured" : "link-btn";
       return `<a class="${cls}" href="${escapeHtml(l.url.trim())}" target="_blank" rel="noopener noreferrer">${icon} ${escapeHtml(l.title.trim())}</a>`;
     })
     .join("\n      ");
+
+  // YouTube Embed Markup
+  const ytId = getYouTubeId(state.youtubeUrl || "");
+  const videoMarkup = ytId
+    ? `<div class="video-box"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`
+    : "";
+
+  // 1-Click vCard Markup (Standalone Data URI)
+  const phone = (state.vcardPhone || "").trim();
+  const email = (state.vcardEmail || "").trim();
+  const org = (state.vcardOrg || "").trim();
+  let vcardMarkup = "";
+  if (phone || email) {
+    const vcfText = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      `FN:${state.name.trim() || "Linkfolio User"}`,
+      org ? `ORG:${org}` : "",
+      phone ? `TEL;TYPE=CELL:${phone}` : "",
+      email ? `EMAIL:${email}` : "",
+      "END:VCARD"
+    ].filter(Boolean).join("\n");
+    const vcfHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcfText)}`;
+    const fileName = `${(state.name.trim() || "contact").toLowerCase().replace(/\s+/g, "-")}.vcf`;
+    vcardMarkup = `<a class="vcard-btn" href="${vcfHref}" download="${fileName}">📇 Save Contact</a>`;
+  }
 
   const fonts = {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -309,8 +383,7 @@ function generateStandaloneHTML() {
     warm: `body { background: #f5ebe0; color: #2c1e16; }
       .card { background: #fdf6ec; border: 1px solid #e7d5c0; }
       .link-btn { background: #ffffff; color: #2c1e16; border: 1.5px solid #e7d5c0; }`,
-    brutalist: 
-      `body { background: #fef08a; color: #000000; }
+    brutalist: `body { background: #fef08a; color: #000000; }
       .card { background: #fef9c3; border: 2px solid #000000; box-shadow: 6px 6px 0 #000000; }
       .link-btn { background: #ffffff; color: #000000; border: 2px solid #000000; box-shadow: 4px 4px 0 #000000; }`,
     luxury: `body { background: #0c0c0c; color: #f5e6c8; }
@@ -391,6 +464,14 @@ function generateStandaloneHTML() {
     }
     p { font-size: 0.95rem; opacity: 0.85; margin-bottom: 26px; line-height: 1.5; }
     .links { display: flex; flex-direction: column; gap: 12px; }
+    .section-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.75;
+      margin: 10px 0 2px;
+    }
     .link-btn {
       display: block;
       padding: 14px 18px;
@@ -406,6 +487,29 @@ function generateStandaloneHTML() {
       border-color: ${state.accent} !important;
       box-shadow: 0 8px 20px rgba(0,0,0,0.2);
     }
+    .video-box {
+      width: 100%;
+      margin-top: 16px;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .video-box iframe { width: 100%; height: 100%; border: none; display: block; }
+    .vcard-btn {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1.5px dashed currentColor;
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .vcard-btn:hover { opacity: 0.85; transform: translateY(-1px); }
     footer { margin-top: 28px; font-size: 0.78rem; opacity: 0.6; }
     ${themes[state.theme] || themes.minimal}
   </style>
@@ -419,6 +523,8 @@ function generateStandaloneHTML() {
     <div class="links">
       ${linksMarkup}
     </div>
+    ${videoMarkup}
+    ${vcardMarkup}
     <footer>Built with Linkfolio</footer>
   </main>
 </body>
@@ -624,3 +730,72 @@ socialFields.forEach(({ id, key }) => {
 });
 
 renderSocials();
+// === Sprint 2: Section Header, YouTube Embed & vCard Logic ===
+function getYouTubeId(url) {
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+function downloadVcard() {
+  const name = (state.name || "Linkfolio User").trim();
+  const phone = (state.vcardPhone || "").trim();
+  const email = (state.vcardEmail || "").trim();
+  const org = (state.vcardOrg || "").trim();
+  const vcf = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${name}`,
+    org ? `ORG:${org}` : "",
+    phone ? `TEL;TYPE=CELL:${phone}` : "",
+    email ? `EMAIL:${email}` : "",
+    "END:VCARD"
+  ].filter(Boolean).join("\n");
+
+  const blob = new Blob([vcf], { type: "text/vcard" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${name.toLowerCase().replace(/\s+/g, "-")}.vcf`;
+  a.click();
+}
+
+// Sync initial Sprint 2 inputs
+if (youtubeInput) youtubeInput.value = state.youtubeUrl || "";
+if (vcardPhone) vcardPhone.value = state.vcardPhone || "";
+if (vcardEmail) vcardEmail.value = state.vcardEmail || "";
+if (vcardOrg) vcardOrg.value = state.vcardOrg || "";
+
+// Event Listeners
+if (addHeaderBtn) {
+  addHeaderBtn.addEventListener("click", () => {
+    state.links.push({ type: "header", title: "My Projects", url: "", featured: false });
+    saveState();
+    renderLinkInputs();
+    renderPreview();
+  });
+}
+
+if (youtubeInput) {
+  youtubeInput.addEventListener("input", (e) => {
+    state.youtubeUrl = e.target.value.trim();
+    saveState();
+    renderPreview();
+  });
+}
+
+[
+  [vcardPhone, "vcardPhone"],
+  [vcardEmail, "vcardEmail"],
+  [vcardOrg, "vcardOrg"]
+].forEach(([el, key]) => {
+  if (el) {
+    el.addEventListener("input", (e) => {
+      state[key] = e.target.value;
+      saveState();
+      renderPreview();
+    });
+  }
+});
+
+if (previewVcardBtn) {
+  previewVcardBtn.addEventListener("click", downloadVcard);
+}
