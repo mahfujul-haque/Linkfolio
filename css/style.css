@@ -198,6 +198,7 @@ body {
 .text-gradient {
   background: linear-gradient(135deg, #818cf8 0%, #e879f9 55%, #38bdf8 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   .text-gradient {
   background: linear-gradient(135deg, #818cf8 0%, #e879f9 55%, #38bdf8 100%);
   -webkit-background-clip: text;
@@ -654,4 +655,73 @@ body {
   .bento-grid { grid-template-columns: 1fr; }
   .bento-wide { grid-column: span 1; }
   .marquee-viewport { height: 440px; }
+}
+/* === 3-Column Dual-Reel Hero Layout === */
+.hero-grid {
+  max-width: 1440px !important;
+  grid-template-columns: 310px 1fr 310px !important;
+  gap: 28px !important;
+  align-items: center;
+}
+
+.hero-left {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-stats {
+  justify-content: center;
+}
+
+.hero-reel-left .studio-card {
+  justify-content: center;
+}
+
+.marquee-reverse {
+  animation-direction: reverse !important;
+}
+/* === Fix Model Visibility in 3-Column Dual-Reel === */
+.hero-grid {
+  max-width: 1500px !important;
+  grid-template-columns: 365px 1fr 365px !important;
+  gap: 24px !important;
+}
+
+.studio-card {
+  justify-content: flex-end !important;
+  padding-right: 12px !important;
+}
+
+.studio-bg {
+  object-position: left center !important;
+}
+
+.mini-phone {
+  transform: scale(0.82);
+  transform-origin: right center;
+}
+/* Choto screen / laptop-e clean responsive rakhar jonno */
+@media (max-width: 1180px) {
+  .hero-reel-left {
+    display: none;
+  }
+  .hero-grid {
+    max-width: 1180px !important;
+    grid-template-columns: 1.05fr 0.95fr !important;
+  }
+  .hero-left {
+    text-align: left;
+    align-items: flex-start;
+  }
+  .hero-stats {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+  }
 }

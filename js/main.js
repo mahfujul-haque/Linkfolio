@@ -5,7 +5,10 @@ const marqueeTrack = document.getElementById("marqueeTrack");
 if (marqueeTrack) {
   marqueeTrack.innerHTML += marqueeTrack.innerHTML;
 }
-
+const leftTrack = document.getElementById("marqueeTrackLeft");
+if (leftTrack) {
+  leftTrack.innerHTML += leftTrack.innerHTML;
+}
 // 2. Interactive Claim Bar -> Pre-fills Name in Builder
 const claimForm = document.getElementById("claimForm");
 const claimInput = document.getElementById("claimInput");
