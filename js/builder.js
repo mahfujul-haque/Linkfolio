@@ -1,4 +1,12 @@
 const STORAGE_KEY = "linkfolio_pro_data_v2";
+const socialFields = [
+  { id: "socialGithub", key: "github", icon: "💻", label: "GitHub" },
+  { id: "socialLinkedin", key: "linkedin", icon: "💼", label: "LinkedIn" },
+  { id: "socialYoutube", key: "youtube", icon: "▶️", label: "YouTube" },
+  { id: "socialFacebook", key: "facebook", icon: "📘", label: "Facebook" },
+  { id: "socialInstagram", key: "instagram", icon: "📸", label: "Instagram" },
+  { id: "socialWhatsapp", key: "whatsapp", icon: "💬", label: "WhatsApp" }
+];
 
 const defaultState = {
   name: "Ibna Mahfujul Haque",
@@ -51,6 +59,7 @@ const vcardOrg = document.getElementById("vcardOrg");
 const previewScreen = document.getElementById("previewScreen");
 const previewVideo = document.getElementById("previewVideo");
 const previewVcardBtn = document.getElementById("previewVcardBtn");
+const previewSocials = document.getElementById("previewSocials");
 const previewAvatar = document.getElementById("previewAvatar");
 const previewName = document.getElementById("previewName");
 const previewBadge = document.getElementById("previewBadge");
@@ -318,6 +327,12 @@ function generateStandaloneHTML() {
     state.showBadge && state.badgeText.trim()
       ? `<div class="status-badge"><span class="pulse-dot"></span>${escapeHtml(state.badgeText.trim())}</div>`
       : "";
+  // Quick Social Icons Markup
+  const socialsList = (typeof socialFields !== "undefined" ? socialFields : [])
+    .filter(({ key }) => state.socials && (state.socials[key] || "").trim())
+    .map(({ key, icon, label }) => `<a class="social-circle" href="${escapeHtml(state.socials[key].trim())}" target="_blank" rel="noopener noreferrer" title="${label}">${icon}</a>`)
+    .join("");
+  const socialsMarkup = socialsList ? `<div class="socials">${socialsList}</div>` : "";
 
   const linksMarkup = state.links
     .filter((l) => l.title.trim() && (l.type === "header" || l.url.trim()))
@@ -406,6 +421,12 @@ function generateStandaloneHTML() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${safeName} — Linkfolio</title>
+    <meta name="description" content="${safeBio}">
+  <meta property="og:title" content="${safeName} — Linkfolio">
+  <meta property="og:description" content="${safeBio}">
+  <meta property="og:type" content="profile">
+  <meta name="twitter:card" content="summary">
+
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -463,6 +484,16 @@ function generateStandaloneHTML() {
       100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
     }
     p { font-size: 0.95rem; opacity: 0.85; margin-bottom: 26px; line-height: 1.5; }
+        .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .social-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 1.1rem;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      transition: transform 0.15s ease;
+    }
+    .social-circle:hover { transform: translateY(-2px); }
+
     .links { display: flex; flex-direction: column; gap: 12px; }
     .section-header {
       font-size: 0.78rem;
@@ -520,6 +551,8 @@ function generateStandaloneHTML() {
     <h1>${safeName}</h1>
     ${badgeMarkup}
     <p>${safeBio}</p>
+        ${socialsMarkup}
+
     <div class="links">
       ${linksMarkup}
     </div>
@@ -632,6 +665,19 @@ function init() {
   accentColor.value = state.accent;
   btnStyleSelect.value = state.btnStyle;
   fontSelect.value = state.font;
+    if (youtubeInput) youtubeInput.value = state.youtubeUrl || "";
+  if (vcardPhone) vcardPhone.value = state.vcardPhone || "";
+  if (vcardEmail) vcardEmail.value = state.vcardEmail || "";
+  if (vcardOrg) vcardOrg.value = state.vcardOrg || "";
+  if (typeof socialFields !== "undefined") {
+    state.socials = state.socials || {};
+    socialFields.forEach(({ id, key }) => {
+      const el = document.getElementById(id);
+      if (el) el.value = state.socials[key] || "";
+    });
+    if (typeof renderSocials === "function") renderSocials();
+  }
+
   errorBox.classList.add("hidden");
   renderLinkInputs();
   renderPreview();
@@ -686,16 +732,9 @@ downloadQrBtn.addEventListener("click", async () => {
   }
 });
 // Quick Social Icons Bar Logic
-const socialFields = [
-  { id: "socialGithub", key: "github", icon: "💻", label: "GitHub" },
-  { id: "socialLinkedin", key: "linkedin", icon: "💼", label: "LinkedIn" },
-  { id: "socialYoutube", key: "youtube", icon: "▶️", label: "YouTube" },
-  { id: "socialFacebook", key: "facebook", icon: "📘", label: "Facebook" },
-  { id: "socialInstagram", key: "instagram", icon: "📸", label: "Instagram" },
-  { id: "socialWhatsapp", key: "whatsapp", icon: "💬", label: "WhatsApp" }
-];
 
-const previewSocials = document.getElementById("previewSocials");
+
+
 
 if (!state.socials) {
   state.socials = { github: "https://github.com/mahfujul-haque", linkedin: "", youtube: "", facebook: "", instagram: "", whatsapp: "" };
@@ -798,4 +837,47 @@ if (youtubeInput) {
 
 if (previewVcardBtn) {
   previewVcardBtn.addEventListener("click", downloadVcard);
+}
+// === Sprint 3: JSON Backup & Restore ===
+const exportJsonBtn = document.getElementById("exportJsonBtn");
+const importJsonBtn = document.getElementById("importJsonBtn");
+const importJsonFile = document.getElementById("importJsonFile");
+
+if (exportJsonBtn) {
+  exportJsonBtn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "linkfolio-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup JSON downloaded!");
+  });
+}
+
+if (importJsonBtn && importJsonFile) {
+  importJsonBtn.addEventListener("click", () => importJsonFile.click());
+
+  importJsonFile.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (!imported || typeof imported !== "object" || !Array.isArray(imported.links)) {
+          throw new Error("Invalid format");
+        }
+        state = { ...structuredClone(defaultState), ...imported };
+        saveState();
+        init();
+        showToast("Profile restored from JSON!");
+      } catch {
+        showToast("Invalid Linkfolio JSON file!");
+      }
+      importJsonFile.value = "";
+    };
+    reader.readAsText(file);
+  });
 }

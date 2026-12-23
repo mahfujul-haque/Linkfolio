@@ -194,6 +194,21 @@
           <input type="text" id="vcardOrg" placeholder="CSE Student · Northern University" />
         </div>
       </div>
+              <!-- 6. Backup & Restore (JSON) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>6. Backup & Restore</h3>
+              <small class="hint">Save your profile as a JSON file to edit later on any device.</small>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button type="button" id="exportJsonBtn" class="btn btn-outline" style="flex:1;">💾 Backup JSON</button>
+            <button type="button" id="importJsonBtn" class="btn btn-outline" style="flex:1;">📂 Restore JSON</button>
+            <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+          </div>
+        </div>
+
     </section>
 
     <!-- Right Panel: Live Preview -->
