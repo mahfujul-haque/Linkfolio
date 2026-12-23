@@ -208,6 +208,35 @@
             <input type="file" id="importJsonFile" accept=".json" class="hidden" />
           </div>
         </div>
+        <!-- 7. Cloud Sync (Supabase PostgreSQL) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>7. Cloud Sync (Supabase)</h3>
+              <small class="hint">Sign in to save & load your profile from the cloud database.</small>
+            </div>
+          </div>
+
+          <!-- Logged Out View -->
+          <div id="authLoggedOut" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+            <input type="email" id="authEmail" placeholder="Email address" />
+            <input type="password" id="authPassword" placeholder="Password (min 6 chars)" />
+            <div style="display:flex; gap:10px;">
+              <button type="button" id="signInBtn" class="btn btn-primary" style="flex:1;">Sign In</button>
+              <button type="button" id="signUpBtn" class="btn btn-outline" style="flex:1;">Sign Up</button>
+            </div>
+          </div>
+
+          <!-- Logged In View -->
+          <div id="authLoggedIn" class="hidden" style="margin-top:8px;">
+            <p id="authUserEmail" class="hint" style="margin-bottom:10px; font-weight:600;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="cloudSaveBtn" class="btn btn-primary" style="flex:1;">☁️ Save to Cloud</button>
+              <button type="button" id="cloudLoadBtn" class="btn btn-outline" style="flex:1;">⬇️ Load from Cloud</button>
+              <button type="button" id="signOutBtn" class="btn btn-outline">Logout</button>
+            </div>
+          </div>
+        </div>
 
     </section>
 
@@ -254,6 +283,8 @@
       </div>
     </div>
   </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script src="js/builder.js"></script>
 </body>
 </html>

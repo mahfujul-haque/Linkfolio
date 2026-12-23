@@ -881,3 +881,167 @@ if (importJsonBtn && importJsonFile) {
     reader.readAsText(file);
   });
 }
+// === Supabase Backend & PostgreSQL Cloud Sync ===
+const SUPABASE_URL = "https://cgcsmyzonycpspzjvgtl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_OiuKXeZiWXwrBdFzG-5QJg_lqrRP0t5";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const authLoggedOut = document.getElementById("authLoggedOut");
+const authLoggedIn = document.getElementById("authLoggedIn");
+const authUserEmail = document.getElementById("authUserEmail");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const signInBtn = document.getElementById("signInBtn");
+const signUpBtn = document.getElementById("signUpBtn");
+const signOutBtn = document.getElementById("signOutBtn");
+const cloudSaveBtn = document.getElementById("cloudSaveBtn");
+const cloudLoadBtn = document.getElementById("cloudLoadBtn");
+
+let currentUser = null;
+
+function updateAuthUI(user) {
+  currentUser = user;
+  if (user) {
+    authLoggedOut.classList.add("hidden");
+    authLoggedIn.classList.remove("hidden");
+    authUserEmail.textContent = `Logged in as: ${user.email}`;
+  } else {
+    authLoggedOut.classList.remove("hidden");
+    authLoggedIn.classList.add("hidden");
+    authUserEmail.textContent = "";
+  }
+}
+
+sb.auth.getSession().then(({ data }) => updateAuthUI(data.session?.user || null));
+sb.auth.onAuthStateChange((_event, session) => updateAuthUI(session?.user || null));
+
+// Sign Up
+signUpBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value.trim();
+  if (!email || password.length < 6) return showToast("Enter valid email & 6+ char password!");
+  const { error } = await sb.auth.signUp({ email, password });
+  if (error) showToast(error.message);
+  else showToast("Account created & signed in!");
+});
+
+// Sign In
+signInBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value.trim();
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) showToast(error.message);
+  else showToast("Signed in successfully!");
+});
+
+// Logout
+signOutBtn.addEventListener("click", async () => {
+  await sb.auth.signOut();
+  showToast("Logged out!");
+});
+
+// Save to Cloud (4 Relational Tables)
+cloudSaveBtn.addEventListener("click", async () => {
+  if (!currentUser) return;
+  const uid = currentUser.id;
+  try {
+    // 1. Profiles
+    const { error: pErr } = await sb.from("profiles").upsert({
+      id: uid,
+      full_name: state.name,
+      bio: state.bio,
+      photo: state.photo || "",
+      show_badge: state.showBadge,
+      badge_text: state.badgeText,
+      theme: state.theme,
+      accent: state.accent,
+      btn_style: state.btnStyle,
+      font: state.font,
+      youtube_url: state.youtubeUrl || "",
+      updated_at: new Date().toISOString()
+    });
+    if (pErr) throw pErr;
+
+    // 2. Links (Replace user's links)
+    await sb.from("links").delete().eq("profile_id", uid);
+    if (state.links.length) {
+      const linkRows = state.links.map((l, idx) => ({
+        profile_id: uid,
+        title: l.title || "",
+        url: l.url || "",
+        type: l.type || "link",
+        featured: !!l.featured,
+        sort_order: idx
+      }));
+      const { error: lErr } = await sb.from("links").insert(linkRows);
+      if (lErr) throw lErr;
+    }
+
+    // 3. Socials (Replace user's socials)
+    await sb.from("socials").delete().eq("profile_id", uid);
+    const socialRows = Object.entries(state.socials || {})
+      .filter(([, url]) => url && url.trim())
+      .map(([platform, url]) => ({ profile_id: uid, platform, url: url.trim() }));
+    if (socialRows.length) {
+      const { error: sErr } = await sb.from("socials").insert(socialRows);
+      if (sErr) throw sErr;
+    }
+
+    // 4. VCard
+    const { error: vErr } = await sb.from("vcards").upsert({
+      profile_id: uid,
+      phone: state.vcardPhone || "",
+      email: state.vcardEmail || "",
+      org: state.vcardOrg || ""
+    });
+    if (vErr) throw vErr;
+
+    showToast("Saved to Supabase Cloud!");
+  } catch (err) {
+    showToast("Cloud Save Error: " + err.message);
+  }
+});
+
+// Load from Cloud
+cloudLoadBtn.addEventListener("click", async () => {
+  if (!currentUser) return;
+  const uid = currentUser.id;
+  try {
+    const { data: profile, error: pErr } = await sb.from("profiles").select("*").eq("id", uid).single();
+    if (pErr || !profile) return showToast("No cloud backup found yet!");
+
+    const { data: links } = await sb.from("links").select("*").eq("profile_id", uid).order("sort_order");
+    const { data: socials } = await sb.from("socials").select("*").eq("profile_id", uid);
+    const { data: vcard } = await sb.from("vcards").select("*").eq("profile_id", uid).maybeSingle();
+
+    const socialsObj = {};
+    (socials || []).forEach((s) => { socialsObj[s.platform] = s.url; });
+
+    state = {
+      ...structuredClone(defaultState),
+      name: profile.full_name || "",
+      bio: profile.bio || "",
+      photo: profile.photo || "",
+      showBadge: profile.show_badge,
+      badge_text: profile.badge_text || "",
+      badgeText: profile.badge_text || "",
+      theme: profile.theme || "minimal",
+      accent: profile.accent || "#6366f1",
+      btnStyle: profile.btn_style || "rounded",
+      font: profile.font || "sans",
+      youtubeUrl: profile.youtube_url || "",
+      links: (links || []).map((l) => ({ title: l.title, url: l.url, type: l.type, featured: l.featured })),
+      socials: socialsObj,
+      vcardPhone: vcard?.phone || "",
+      vcardEmail: vcard?.email || "",
+      vcardOrg: vcard?.org || ""
+    };
+
+    saveState();
+    init();
+    showToast("Loaded profile from Supabase Cloud!");
+  } catch (err) {
+    showToast("Cloud Load Error: " + err.message);
+  }
+});
